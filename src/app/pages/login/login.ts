@@ -26,22 +26,35 @@ export class Login {
   });
 
   onSubmitLogin() {
-    console.log('tentative de connexion');
+    console.log('tentative connexion');
+
+    this.formulaire.markAllAsTouched();
 
     if (this.formulaire.valid) {
+      const body = {
+        email: this.formulaire.value.email?.trim(),
+        password: this.formulaire.value.password,
+      };
+
       this.httpClient
-        .post('http://localhost:8080/login', this.formulaire.value, { responseType: 'text' })
+        .post('http://localhost:8080/login', body, {
+          responseType: 'text',
+        })
         .subscribe({
           next: (reponse) => {
+            this.auth.login(reponse);
+
             this.notification.open('Connexion réussie', '', {
               duration: 4000,
               horizontalPosition: 'right',
               verticalPosition: 'top',
             });
+
             this.router.navigateByUrl('/home');
-            this.auth.login(reponse);
           },
           error: (err) => {
+            console.error('Erreur login :', err);
+
             this.notification.open('Mauvais email / mot de passe', '', {
               duration: 4000,
               horizontalPosition: 'right',

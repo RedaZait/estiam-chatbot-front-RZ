@@ -20,12 +20,15 @@ export class Register {
   httpClient = inject(HttpClient);
 
   formulaire = this.formBuilder.group({
+    pseudo: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
   });
 
   onSubmitRegister() {
-    console.log('tentative de connexion');
+    console.log('tentative inscription');
+
+    this.formulaire.markAllAsTouched();
 
     if (
       this.formulaire.valid &&
@@ -33,19 +36,34 @@ export class Register {
       this.hasLowercaseChar &&
       this.hasUppercaseChar
     ) {
+      const body = {
+        pseudo: this.formulaire.value.pseudo?.trim(),
+        email: this.formulaire.value.email?.trim(),
+        password: this.formulaire.value.password,
+      };
+
       this.httpClient
-        .post('http://localhost:8080/sign-in', this.formulaire.value, { responseType: 'text' })
-        .subscribe((reponse) => console.log(reponse));
+        .post('http://localhost:8080/sign-in', body, {
+          responseType: 'text',
+        })
+        .subscribe({
+          next: (reponse) => {
+            console.log('Inscription réussie :', reponse);
+          },
+          error: (error) => {
+            console.error('Erreur inscription :', error);
+          },
+        });
+    } else {
+      console.log('Formulaire invalide', this.formulaire.value);
     }
   }
 
   checkPassword() {
-    const value = this.formulaire.get('password')?.value;
+    const value = this.formulaire.get('password')?.value || '';
 
-    if (value) {
-      this.hasMinimumLength = value.length >= 4;
-      this.hasLowercaseChar = /[a-z]/.test(value);
-      this.hasUppercaseChar = /[A-Z]/.test(value);
-    }
+    this.hasMinimumLength = value.length >= 4;
+    this.hasLowercaseChar = /[a-z]/.test(value);
+    this.hasUppercaseChar = /[A-Z]/.test(value);
   }
 }

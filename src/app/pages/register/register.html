@@ -1,5 +1,14 @@
 <form class="custom-form" (ngSubmit)="onSubmitRegister()" [formGroup]="formulaire">
   <mat-form-field>
+    <mat-label>Pseudo</mat-label>
+    <input matInput placeholder="Ex. john77" formControlName="pseudo" />
+
+    @if (formulaire.get('pseudo')?.hasError('required')) {
+      <mat-error>Le pseudo est obligatoire</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
     <mat-label>Email</mat-label>
     <input matInput placeholder="Ex. john@doe.com" formControlName="email" />
 
@@ -12,13 +21,16 @@
 
   <mat-form-field>
     <mat-label>Mot de passe</mat-label>
-    <input matInput type="password" formControlName="password" (keyup)="checkPassword()"/>
-    <mat-error>Le mot de passe est obligatoire</mat-error>
+    <input matInput type="password" formControlName="password" (keyup)="checkPassword()" />
+
+    @if (formulaire.get('password')?.hasError('required')) {
+      <mat-error>Le mot de passe est obligatoire</mat-error>
+    }
   </mat-form-field>
 
   <app-check-input text="Doit contenir une majuscule" [checked]="hasUppercaseChar"></app-check-input>
   <app-check-input text="Doit contenir une minuscule" [checked]="hasLowercaseChar"></app-check-input>
   <app-check-input text="Doit posséder 4 caractères minimum" [checked]="hasMinimumLength"></app-check-input>
 
-  <button matButton="elevated" type="submit">Se connecter</button>
+  <button mat-raised-button type="submit">S'inscrire</button>
 </form>

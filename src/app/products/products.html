@@ -1,0 +1,118 @@
+<section class="products-page">
+  <h1>Gestion des produits</h1>
+
+  @if (errorMessage) {
+    <p class="message error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="message success">{{ successMessage }}</p>
+  }
+
+  <form class="product-form" [formGroup]="formulaire" (ngSubmit)="onSubmitProduct()">
+    <h2>
+      @if (selectedProductId) {
+        Modifier un produit
+      } @else {
+        Ajouter un produit
+      }
+    </h2>
+
+    <mat-form-field>
+      <mat-label>Nom</mat-label>
+      <input matInput formControlName="name" placeholder="Ex. Clavier mécanique" />
+
+      @if (formulaire.get('name')?.hasError('required')) {
+        <mat-error>Le nom est obligatoire</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" placeholder="Description du produit" />
+
+      @if (formulaire.get('description')?.hasError('required')) {
+        <mat-error>La description est obligatoire</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Prix</mat-label>
+      <input matInput type="number" formControlName="price" />
+
+      @if (formulaire.get('price')?.hasError('required')) {
+        <mat-error>Le prix est obligatoire</mat-error>
+      }
+
+      @if (formulaire.get('price')?.hasError('min')) {
+        <mat-error>Le prix doit être positif</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Stock</mat-label>
+      <input matInput type="number" formControlName="stock" />
+
+      @if (formulaire.get('stock')?.hasError('required')) {
+        <mat-error>Le stock est obligatoire</mat-error>
+      }
+
+      @if (formulaire.get('stock')?.hasError('min')) {
+        <mat-error>Le stock doit être positif</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-raised-button type="submit">
+        @if (selectedProductId) {
+          Modifier
+        } @else {
+          Ajouter
+        }
+      </button>
+
+      @if (selectedProductId) {
+        <button mat-button type="button" (click)="resetForm()">Annuler</button>
+      }
+    </div>
+  </form>
+
+  <div class="products-list">
+    <h2>Liste des produits</h2>
+
+    @if (loading) {
+      <p>Chargement...</p>
+    } @else if (products.length === 0) {
+      <p>Aucun produit.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (product of products; track product.id) {
+            <tr>
+              <td>{{ product.id }}</td>
+              <td>{{ product.name }}</td>
+              <td>{{ product.description }}</td>
+              <td>{{ product.price }} €</td>
+              <td>{{ product.stock }}</td>
+              <td class="actions">
+                <button mat-button type="button" (click)="editProduct(product)">Modifier</button>
+                <button mat-button type="button" (click)="deleteProduct(product)">Supprimer</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>
